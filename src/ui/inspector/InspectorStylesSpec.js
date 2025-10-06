@@ -44,6 +44,8 @@ describe('the inspector', () => {
 
   beforeEach((done) => {
     openmct = createOpenMct();
+    // Clear stylesManager state to prevent pollution across tests
+    window.localStorage.removeItem('mct-saved-styles');
     spyOn(openmct.objects, 'save').and.returnValue(Promise.resolve(true));
     openmct.on('start', done);
     openmct.startHeadless();
