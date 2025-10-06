@@ -37,6 +37,7 @@ describe('UI Components', () => {
 
   it('are exposed to users', () => {
     expect(openmct.components).toBeDefined();
+    expect(typeof openmct.components).toBe('object');
   });
 
   it('exposes the object view', () => {
