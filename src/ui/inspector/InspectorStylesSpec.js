@@ -53,7 +53,7 @@ describe('the inspector', () => {
     return resetApplicationState(openmct);
   });
 
-  it('should allow a style to be saved', () => {
+  it('should allow a style to be saved', async () => {
     selection = mockTelemetryTableSelection;
     stylesViewComponent = createViewComponent(StylesView, selection, openmct);
     savedStylesViewComponent = createViewComponent(SavedStylesView, selection, openmct);
@@ -61,6 +61,7 @@ describe('the inspector', () => {
     expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(0);
 
     stylesViewComponent.$children[0].saveStyle(mockStyle);
+    await savedStylesViewComponent.$nextTick();
 
     expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(1);
   });
@@ -105,16 +106,18 @@ describe('the inspector', () => {
     });
   });
 
-  it('should allow a saved style to be deleted', () => {
+  it('should allow a saved style to be deleted', async () => {
     selection = mockTelemetryTableSelection;
     stylesViewComponent = createViewComponent(StylesView, selection, openmct);
     savedStylesViewComponent = createViewComponent(SavedStylesView, selection, openmct);
 
     stylesViewComponent.$children[0].saveStyle(mockStyle);
+    await savedStylesViewComponent.$nextTick();
 
     expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(1);
 
     savedStylesViewComponent.$children[0].deleteStyle(0);
+    await savedStylesViewComponent.$nextTick();
 
     expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(0);
   });
