@@ -63,36 +63,54 @@ test.describe.serial('Condition Set CRUD Operations on @localStorage', () => {
     page
   }) => {
     //Navigate to baseURL with injected localStorage
-    await page.goto(conditionSetUrl, { waitUntil: 'domcontentloaded' });
+    await page.goto(conditionSetUrl, { waitUntil: 'networkidle' });
 
-    // Wait for the browse bar element to be visible before making assertions
+    // Wait for the browse bar element to be visible and contain expected text
     await page.waitForSelector('.l-browse-bar__object-name', { state: 'visible' });
 
-    //Assertions on loaded Condition Set in main view. This is a stateful transition step after page.goto()
-    await expect
-      .soft(page.locator('.l-browse-bar__object-name'))
-      .toContainText('Unnamed Condition Set');
-
-    //Assertions on loaded Condition Set in Inspector - using stable selector instead of Vue selector
-    await page.waitForSelector(
-      '[data-testid="inspector-properties"], .c-inspector__properties, .c-properties',
-      { state: 'visible', timeout: 5000 }
-    );
-    await expect.soft(page.locator('text=Unnamed Condition Set').first()).toBeVisible();
-
-    //Reload Page
-    await page.reload({ waitUntil: 'domcontentloaded' });
-
-    // Wait for DOM elements to be ready after reload
-    await page.waitForSelector('.l-browse-bar__object-name', { state: 'visible' });
+    // Wait for application to be fully initialized
     await page.waitForFunction(() => document.readyState === 'complete');
 
-    //Re-verify after reload
-    await expect
-      .soft(page.locator('.l-browse-bar__object-name'))
-      .toContainText('Unnamed Condition Set');
-    //Assertions on loaded Condition Set in Inspector - using stable selector instead of Vue selector
-    await expect.soft(page.locator('text=Unnamed Condition Set').first()).toBeVisible();
+    //Assertions on loaded Condition Set in main view with retry logic
+    await expect(page.locator('.l-browse-bar__object-name')).toContainText('Unnamed Condition Set');
+
+    //Wait for inspector panel to be fully rendered and populated
+    await page.waitForSelector(
+      '[data-testid="inspector-properties"], .c-inspector__properties, .c-properties',
+      { state: 'visible', timeout: 10000 }
+    );
+
+    // Wait for inspector content to be populated with the condition set name
+    await expect(async () => {
+      const inspectorText = page.locator('.c-inspector__properties, .c-properties').first();
+      await expect(inspectorText).toContainText('Unnamed Condition Set', { timeout: 5000 });
+    }).toPass({ timeout: 15000 });
+
+    //Reload Page
+    await page.reload({ waitUntil: 'networkidle' });
+
+    // Wait for application to be fully re-initialized after reload
+    await page.waitForFunction(() => document.readyState === 'complete');
+    await page.waitForSelector('.l-browse-bar__object-name', { state: 'visible' });
+
+    //Re-verify after reload with retry logic
+    await expect(async () => {
+      await expect(page.locator('.l-browse-bar__object-name')).toContainText(
+        'Unnamed Condition Set'
+      );
+    }).toPass({ timeout: 10000 });
+
+    //Wait for inspector to be re-rendered after reload
+    await page.waitForSelector(
+      '[data-testid="inspector-properties"], .c-inspector__properties, .c-properties',
+      { state: 'visible', timeout: 10000 }
+    );
+
+    //Verify inspector content is populated after reload
+    await expect(async () => {
+      const inspectorText = page.locator('.c-inspector__properties, .c-properties').first();
+      await expect(inspectorText).toContainText('Unnamed Condition Set', { timeout: 5000 });
+    }).toPass({ timeout: 15000 });
   });
   test('condition set object can be modified on @localStorage', async ({ page, openmctConfig }) => {
     const { myItemsFolderName } = openmctConfig;
