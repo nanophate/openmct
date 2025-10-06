@@ -135,6 +135,9 @@ test.describe('Notification Overlay', () => {
     // Click on the "Close" button of the Notification List
     await page.locator('button[aria-label="Close"]').click();
 
+    // Wait for dialog to be fully detached from DOM (not just hidden)
+    await expect(page.locator('div[role="dialog"]')).not.toBeAttached({ timeout: 2000 });
+
     // On the Display Layout object, click on the "Edit" button
     await page.locator('button[title="Edit"]').click();
 
@@ -144,7 +147,10 @@ test.describe('Notification Overlay', () => {
     // Click on the "Save and Finish Editing" option
     await page.locator('li[title="Save and Finish Editing"]').click();
 
-    // Verify that Notification List is NOT open
-    await expect(page.locator('div[role="dialog"]')).toBeHidden();
+    // Wait for the new notification banner from Save operation to appear
+    await expect(page.locator('div[role="alert"]')).toBeVisible({ timeout: 5000 });
+
+    // Verify that Notification List is NOT open despite new notification
+    await expect(page.locator('div[role="dialog"]')).not.toBeAttached();
   });
 });
