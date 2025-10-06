@@ -70,6 +70,7 @@ describe('Open MCT Layout:', () => {
       await createLayout();
       toggleCollapseButtons();
       await Vue.nextTick();
+      await Vue.nextTick();
 
       Object.entries(components).forEach(([name, component]) => {
         expect(openmct.router.getSearchParam(component.param)).toEqual('true');
