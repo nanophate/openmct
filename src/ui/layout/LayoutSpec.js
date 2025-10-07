@@ -46,7 +46,6 @@ describe('Open MCT Layout:', () => {
   describe('the pane:', () => {
     it('is displayed on layout load', async () => {
       await createLayout();
-      await Vue.nextTick();
 
       Object.entries(components).forEach(([name, component]) => {
         expect(component.pane).toBeTruthy();
@@ -59,7 +58,6 @@ describe('Open MCT Layout:', () => {
       setHideParams();
 
       await createLayout();
-      await Vue.nextTick();
 
       Object.entries(components).forEach(([name, component]) => {
         expect(isCollapsed(component.pane)).toBeTrue();
@@ -109,7 +107,30 @@ describe('Open MCT Layout:', () => {
       template: `<Layout ref="layout"/>`
     }).$mount().$el;
 
+    await waitForPanes();
     setComponents();
+  }
+
+  async function waitForPanes() {
+    const maxAttempts = 10;
+    const delayMs = 50;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      await Vue.nextTick();
+
+      const treePane = element.querySelector('.l-shell__pane-tree');
+      const inspectorPane = element.querySelector('.l-shell__pane-inspector');
+
+      if (treePane && inspectorPane) {
+        // Wait one more tick to ensure pane components are fully initialized
+        await Vue.nextTick();
+        return;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+
+    throw new Error('Panes did not render within expected time');
   }
 
   function setComponents() {
