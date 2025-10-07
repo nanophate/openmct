@@ -125,15 +125,24 @@ test.describe('The Fault Management Plugin using example faults', () => {
 
     await utils.shelveMultipleFaults(page, 1, 4);
 
-    // check it is removed from standard view
+    // Wait for the faults to be removed from the standard view
     const afterShelvedFaultOne = utils.getFaultByName(page, shelvedFaultNameOne);
+    await afterShelvedFaultOne
+      .first()
+      .waitFor({ state: 'detached', timeout: 5000 })
+      .catch(() => {});
+
+    // check it is removed from standard view
     const afterShelvedFaultFour = utils.getFaultByName(page, shelvedFaultNameFour);
     expect.soft(await afterShelvedFaultOne.count()).toBe(0);
     expect.soft(await afterShelvedFaultFour.count()).toBe(0);
 
     await utils.changeViewTo(page, 'shelved');
 
+    // Wait for the view to transition and faults to appear in shelved view
     const shelvedViewFaultOne = utils.getFaultByName(page, shelvedFaultNameOne);
+    await shelvedViewFaultOne.first().waitFor({ state: 'visible', timeout: 5000 });
+
     const shelvedViewFaultFour = utils.getFaultByName(page, shelvedFaultNameFour);
 
     expect.soft(await shelvedViewFaultOne.count()).toBe(1);
