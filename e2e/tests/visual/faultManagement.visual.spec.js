@@ -54,11 +54,20 @@ test.describe('The Fault Management Plugin Visual Test', () => {
     await utils.navigateToFaultManagementWithStaticExample(page);
 
     await utils.shelveFault(page, 1);
+    // Wait for the fault to be shelved and removed from standard view
+    await page.waitForTimeout(500);
+
     await utils.changeViewTo(page, 'shelved');
+    // Wait for the shelved view to load and display the fault
+    await page.waitForSelector('.c-fault-mgmt__list', { state: 'visible' });
+    await page.waitForTimeout(300);
 
     await percySnapshot(page, `Shelved faults appear in the shelved view (theme: '${theme}')`);
 
     await utils.openFaultRowMenu(page, 1);
+    // Wait for the menu to be fully rendered
+    await page.waitForSelector('.c-menu', { state: 'visible' });
+    await page.waitForTimeout(200);
 
     await percySnapshot(
       page,
