@@ -83,26 +83,44 @@ async function acknowledgeFault(page, rowNumber) {
  * @param {import('@playwright/test').Page} page
  */
 async function shelveMultipleFaults(page, ...nums) {
-  const selectRows = nums.map((num) => {
-    return selectFaultItem(page, num);
-  });
-  await Promise.all(selectRows);
+  // Select fault items sequentially to avoid race conditions
+  for (const num of nums) {
+    await selectFaultItem(page, num);
+  }
 
-  await page.locator('button:has-text("Shelve")').click();
-  await page.locator('[aria-label="Save"]').click();
+  // Wait for the Shelve button to be enabled
+  const shelveButton = page.locator('button:has-text("Shelve")');
+  await shelveButton.waitFor({ state: 'visible' });
+  await shelveButton.click();
+
+  // Wait for the Save button and click it
+  const saveButton = page.locator('[aria-label="Save"]');
+  await saveButton.click();
+
+  // Wait for the shelving operation to complete by checking the button disappears
+  await saveButton.waitFor({ state: 'hidden', timeout: 5000 });
 }
 
 /**
  * @param {import('@playwright/test').Page} page
  */
 async function acknowledgeMultipleFaults(page, ...nums) {
-  const selectRows = nums.map((num) => {
-    return selectFaultItem(page, num);
-  });
-  await Promise.all(selectRows);
+  // Select fault items sequentially to avoid race conditions
+  for (const num of nums) {
+    await selectFaultItem(page, num);
+  }
 
-  await page.locator('button:has-text("Acknowledge")').click();
-  await page.locator('[aria-label="Save"]').click();
+  // Wait for the Acknowledge button to be enabled
+  const acknowledgeButton = page.locator('button:has-text("Acknowledge")');
+  await acknowledgeButton.waitFor({ state: 'visible' });
+  await acknowledgeButton.click();
+
+  // Wait for the Save button and click it
+  const saveButton = page.locator('[aria-label="Save"]');
+  await saveButton.click();
+
+  // Wait for the acknowledgement operation to complete by checking the button disappears
+  await saveButton.waitFor({ state: 'hidden', timeout: 5000 });
 }
 
 /**
