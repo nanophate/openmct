@@ -73,9 +73,14 @@ describe('the inspector', () => {
     expect(savedStylesViewComponent.$children[0].$children.length).toBe(0);
     stylesViewComponent.$children[0].saveStyle(mockStyle);
 
-    return stylesViewComponent.$nextTick().then(() => {
-      expect(savedStylesViewComponent.$children[0].$children.length).toBe(1);
-    });
+    return stylesViewComponent
+      .$nextTick()
+      .then(() => {
+        return savedStylesViewComponent.$nextTick();
+      })
+      .then(() => {
+        expect(savedStylesViewComponent.$children[0].$children.length).toBe(1);
+      });
   });
 
   xit('should allow a saved style to be applied', () => {
