@@ -48,7 +48,7 @@ test.describe('Gantt Chart', () => {
   });
 
   test('Displays all plan events', async ({ page }) => {
-    await page.goto(ganttChart.url);
+    await page.goto(ganttChart.url, { waitUntil: 'networkidle' });
 
     await assertPlanActivities(page, testPlan1, ganttChart.url);
   });
