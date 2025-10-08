@@ -47,8 +47,15 @@ export async function assertPlanActivities(page, plan, objectUrl) {
 
       // Switch to fixed time mode with all plan events within the bounds
       await page.goto(
-        `${objectUrl}?tc.mode=fixed&tc.startBound=${startBound}&tc.endBound=${endBound}&tc.timeSystem=utc&view=plan.view`
+        `${objectUrl}?tc.mode=fixed&tc.startBound=${startBound}&tc.endBound=${endBound}&tc.timeSystem=utc&view=plan.view`,
+        { waitUntil: 'networkidle' }
       );
+
+      // Wait for activity elements to be visible before counting
+      const firstActivity = page.locator('.activity-bounds').first();
+      await firstActivity.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {
+        // If no activities are visible, that's okay - the count will be 0
+      });
 
       // Assert that the number of activities in the plan view matches the number of
       // activities in the plan data within the specified time bounds
