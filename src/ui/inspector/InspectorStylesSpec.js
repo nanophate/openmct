@@ -47,6 +47,9 @@ describe('the inspector', () => {
     spyOn(openmct.objects, 'save').and.returnValue(Promise.resolve(true));
     openmct.on('start', done);
     openmct.startHeadless();
+    // Clear localStorage and reset stylesManager state for test isolation
+    localStorage.clear();
+    stylesManager.clearStyles();
   });
 
   afterEach(() => {
@@ -139,26 +142,47 @@ describe('the inspector', () => {
     expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(20);
   });
 
-  it('should allow styles from multi-selections to be saved', () => {
+  it('should allow styles from multi-selections to be saved', async () => {
     spyOn(openmct.editor, 'isEditing').and.returnValue(true);
 
     selection = mockMultiSelectionSameStyles;
     stylesViewComponent = createViewComponent(StylesView, selection, openmct);
     savedStylesViewComponent = createViewComponent(SavedStylesView, selection, openmct);
 
-    return stylesViewComponent.$nextTick().then(() => {
-      const styleEditorComponentIndex = stylesViewComponent.$children[0].$children.length - 1;
-      const styleEditorComponent =
-        stylesViewComponent.$children[0].$children[styleEditorComponentIndex];
-      const saveStyleButtonIndex = styleEditorComponent.$children.length - 1;
-      const saveStyleButton = styleEditorComponent.$children[saveStyleButtonIndex];
+    // Wait for multiple render cycles to ensure all child components are fully mounted
+    await Vue.nextTick();
+    await Vue.nextTick();
+    await Vue.nextTick();
 
-      expect(saveStyleButton.$listeners.click).not.toBe(undefined);
+    // Verify the component tree exists before accessing
+    expect(stylesViewComponent.$children).toBeDefined();
+    expect(stylesViewComponent.$children[0]).toBeDefined();
+    expect(stylesViewComponent.$children[0].$children).toBeDefined();
+    expect(stylesViewComponent.$children[0].$children.length).toBeGreaterThan(0);
 
-      saveStyleButton.$listeners.click();
+    const styleEditorComponentIndex = stylesViewComponent.$children[0].$children.length - 1;
+    const styleEditorComponent =
+      stylesViewComponent.$children[0].$children[styleEditorComponentIndex];
 
-      expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(1);
-    });
+    // Verify the style editor component and its children exist
+    expect(styleEditorComponent).toBeDefined();
+    expect(styleEditorComponent.$children).toBeDefined();
+    expect(styleEditorComponent.$children.length).toBeGreaterThan(0);
+
+    const saveStyleButtonIndex = styleEditorComponent.$children.length - 1;
+    const saveStyleButton = styleEditorComponent.$children[saveStyleButtonIndex];
+
+    // Verify the save button and its click listener exist
+    expect(saveStyleButton).toBeDefined();
+    expect(saveStyleButton.$listeners).toBeDefined();
+    expect(saveStyleButton.$listeners.click).not.toBe(undefined);
+
+    saveStyleButton.$listeners.click();
+
+    // Wait for the save operation to complete
+    await Vue.nextTick();
+
+    expect(savedStylesViewComponent.$children[0].savedStyles.length).toBe(1);
   });
 
   it('should prevent mixed styles from being saved', () => {
