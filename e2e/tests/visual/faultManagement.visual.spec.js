@@ -82,6 +82,11 @@ test.describe('The Fault Management Plugin Visual Test', () => {
 
     await utils.selectFaultItem(page, 1);
 
+    // Wait for the UI to update after selection
+    await page.locator('button:has-text("Acknowledge")').waitFor({ state: 'visible' });
+    await page.locator('button:has-text("Shelve")').waitFor({ state: 'visible' });
+    await page.waitForTimeout(100);
+
     await percySnapshot(
       page,
       `Selected faults highlight the ability to Acknowledge or Shelve above the fault list (theme: '${theme}')`
