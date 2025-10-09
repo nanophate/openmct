@@ -232,6 +232,7 @@ test.describe('Plot Tagging', () => {
     });
 
     const canvas = page.locator('canvas').nth(1);
+    await waitForPlotsToRender(page);
     await createTags({
       page,
       canvas,
