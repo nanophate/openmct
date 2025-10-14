@@ -84,7 +84,9 @@ describe('The User Indicator plugin', () => {
       openmct.user
         .getCurrentUser()
         .then(async (user) => {
+          // Wait for Vue to render the user indicator with the user data
           await Vue.nextTick();
+          await Vue.nextTick(); // Double nextTick to ensure async updates complete
 
           userIndicator = openmct.indicators.indicatorObjects.find(
             (indicator) => indicator.key === 'user-indicator'
