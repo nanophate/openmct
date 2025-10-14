@@ -116,6 +116,7 @@ describe('the inspector', () => {
 
     openmct.selection.select(selection);
     await Vue.nextTick();
+    await Vue.nextTick(); // Allow computed properties and child components to fully update
 
     const details = getDetails();
 
