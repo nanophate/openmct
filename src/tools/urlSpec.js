@@ -65,7 +65,10 @@ describe('the url tool', function () {
       const constructedURL = objectPathToUrl(openmct, mockObjectPath);
       expect(constructedURL).toContain('#/browse/mock-parent-folder/mock-folder');
     });
-    it('can take params to set a custom url', () => {
+    it('can take params to set a custom url', async () => {
+      // Wait for router state to be fully initialized (debounced setHash has 300ms delay)
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
       const customParams = {
         'tc.startBound': 1669911059,
         'tc.endBound': 1669911082,
